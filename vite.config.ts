@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+import { localBrsApi } from './scripts/localBrsApi.ts'
 
 function releaseAssets(): Plugin {
   const publicRoot = new URL('./public/', import.meta.url)
@@ -67,8 +69,8 @@ function releaseAssets(): Plugin {
   }
 }
 
-export default defineConfig({
-  base: '/',
+export default defineConfig(({ mode }) => ({
+  base: './',
   build: {
     copyPublicDir: false,
     rolldownOptions: {
@@ -80,6 +82,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), releaseAssets()],
-})
-
+  plugins: [react(), releaseAssets(), localBrsApi(loadEnv(mode, process.cwd(), 'BRSAPI_').BRSAPI_KEY?.trim())],
+}))
